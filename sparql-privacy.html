@@ -1,0 +1,41 @@
+<h2>Privacy Considerations</h2>
+
+<p>This section is shared by all SPARQL 1.2 specifications.</p>
+
+<p>SPARQL is used to query and update arbitrary application data,
+  which may include the expression of personally identifiable information (PII)
+  or other information which could be considered sensitive.
+  Those who make such data available through a SPARQL service are advised to carefully
+  consider the needs and use of publishing such information,
+  as well as the applicable regulations for the regions where the data is
+  expected to be consumed and potentially revealed (e.g.,
+  <a href="https://gdpr.eu/">GDPR</a>,
+  <a href="https://oag.ca.gov/privacy/ccpa">CCPA</a>,
+  <a href="https://termly.io/resources/infographics/privacy-laws-around-the-world/">others</a>),
+  particularly whether authorization measures are needed for access to the data.
+  SPARQL itself does not define an access control mechanism.</p>
+
+<p><strong>Queries reveal their author's interests.</strong>
+  The text of a query or update shows what its author is looking for or changing,
+  and may contain personal data itself, for example a name or an identifier in a filter.
+  SPARQL services that log requests should treat these logs as potentially sensitive data
+  (see <a href="https://w3c.github.io/sparql-threat-model/threat-model/sparql-threat-model.html#SQ-CONF-07">Query text is itself sensitive data</a>
+  in the SPARQL threat model).</p>
+
+<p><strong>Federated queries share data with third parties.</strong>
+  A query using <a data-cite="SPARQL12-FEDERATED-QUERY#defn_service">SERVICE</a>
+  makes the SPARQL service send parts of the query, and possibly intermediate results,
+  to other services, which the author of the query may not know or trust.
+  Those services learn what is being asked and can log it.</p>
+
+<p><strong>Combining data can re-identify people.</strong>
+  SPARQL makes it easy to join data from several graphs or services.
+  Data that does not identify anyone on its own can identify a person once combined,
+  and aggregate queries over small groups can reveal individual values
+  (see <a href="https://w3c.github.io/sparql-threat-model/threat-model/sparql-threat-model.html#SQ-CONF-08">Linkage, re-identification and aggregate differencing</a>).
+  Publishers should consider what their data reveals in combination with other available data,
+  not only on its own.</p>
+
+<p>The <a href="https://w3c.github.io/sparql-threat-model/threat-model/sparql-threat-model.html">SPARQL threat model</a>
+  and the <a href="https://w3c.github.io/rdf-threat-model/">RDF threat model</a>
+  describe these and related threats in more detail.</p>
