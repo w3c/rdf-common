@@ -1,0 +1,72 @@
+<h2>Internationalization Considerations</h2>
+
+<p>This section is shared by all SPARQL 1.2 specifications.
+  It describes how SPARQL handles natural language text, and where applications have to be careful.
+  See also the <a data-cite="RDF12-CONCEPTS#internationalization">Internationalization Considerations</a>
+  of <span data-transform="noSelfCite">[[[RDF12-CONCEPTS]]]</span>.</p>
+
+<p><strong>Language and base direction.</strong>
+  RDF literals can carry a <a data-cite="RDF12-CONCEPTS#dfn-language-tag">language tag</a>
+  and a <a data-cite="RDF12-CONCEPTS#dfn-base-direction">base direction</a>.
+  SPARQL keeps both:
+  queries can read and build such literals with
+  <a data-cite="SPARQL12-QUERY#func-lang">LANG</a>,
+  <a data-cite="SPARQL12-QUERY#func-langdir">LANGDIR</a>,
+  <a data-cite="SPARQL12-QUERY#func-haslang">hasLANG</a>,
+  <a data-cite="SPARQL12-QUERY#func-haslangdir">hasLANGDIR</a>,
+  <a data-cite="SPARQL12-QUERY#func-strlang">STRLANG</a> and
+  <a data-cite="SPARQL12-QUERY#func-strlangdir">STRLANGDIR</a>,
+  and select literals by language with
+  <a data-cite="SPARQL12-QUERY#func-langMatches">langMatches</a>,
+  which implements basic filtering of [[RFC4647]].
+  The <a data-cite="SPARQL12-RESULTS-JSON#select-encode-terms">JSON</a> and
+  <a data-cite="SPARQL12-RESULTS-XML#vb-results">XML</a> results formats
+  encode language and base direction with <code>xml:lang</code> and <code>its:dir</code>,
+  the <a data-cite="SPARQL12-RESULTS-CSV-TSV#tsv-terms">TSV</a> results format uses the Turtle syntax.
+  The <a data-cite="SPARQL12-RESULTS-CSV-TSV#csv-terms">CSV</a> results format is lossy by design
+  and drops language tags and base direction;
+  applications that need them should use one of the other formats.</p>
+
+<p><strong>String functions.</strong>
+  The string functions of SPARQL follow [[XPATH-FUNCTIONS-31]] and work on Unicode
+  <a data-cite="I18N-GLOSSARY#dfn-code-point">code points</a>.
+  <a data-cite="SPARQL12-QUERY#func-strlen">STRLEN</a> counts code points, and
+  <a data-cite="SPARQL12-QUERY#func-substr">SUBSTR</a> can split a sequence of code points
+  that users perceive as a single character, such as a base character followed by combining marks.
+  <a data-cite="SPARQL12-QUERY#func-ucase">UCASE</a> and
+  <a data-cite="SPARQL12-QUERY#func-lcase">LCASE</a> use the default Unicode case mappings,
+  which do not depend on the language of the string.
+  String functions keep the language tag and base direction of their argument;
+  <a data-cite="SPARQL12-QUERY#func-concat">CONCAT</a> keeps them only if all its arguments
+  have the same language tag and base direction.</p>
+
+<p><strong>Matching and normalization.</strong>
+  SPARQL compares strings and IRIs code point by code point and does not apply Unicode normalization.
+  Two strings that are canonically equivalent but use different code points,
+  for example a precomposed character and its decomposed form, are not equal
+  and do not match each other in <a data-cite="SPARQL12-QUERY#func-regex">REGEX</a>
+  or the other string functions.
+  Data and queries should therefore use the same normalization form, preferably NFC
+  (see [[CHARMOD-NORM]]).</p>
+
+<p><strong>Ordering.</strong>
+  <a data-cite="SPARQL12-QUERY#modOrderBy">ORDER BY</a> and the comparison operators
+  order strings by code point
+  (the <a href="https://www.w3.org/2005/xpath-functions/collation/codepoint">codepoint collation</a>
+  of [[XPATH-FUNCTIONS-31]]).
+  This order is not the order users of a given language expect.
+  SPARQL does not define language-sensitive collation;
+  implementations can offer it as an extension function.</p>
+
+<p><strong>Character encoding.</strong>
+  SPARQL queries and updates are always encoded in UTF-8 [[RFC3629]],
+  and so are the query parameters of the SPARQL Protocol.
+  The JSON results format uses UTF-8 as required by [[RFC8259]].
+  The XML results format follows the encoding rules of XML.
+  The CSV and TSV results formats require UTF-8.</p>
+
+<p><strong>Time.</strong>
+  The date and time functions work on the [[XMLSCHEMA11-2]] datatypes.
+  <a data-cite="SPARQL12-QUERY#func-timezone">TIMEZONE</a> and
+  <a data-cite="SPARQL12-QUERY#func-tz">TZ</a> return the time zone offset of a value,
+  not a time zone; see [[TIMEZONE]] for the difference.</p>
